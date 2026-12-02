@@ -97,7 +97,7 @@ export async function renderMuhurta(ctx, root) {
   const countLine = [
     shown.length === days.length ? fill(U('mu_count'), { n: ctx.num(days.length) })
       : fill(U('mu_count_shown'), { s: ctx.num(shown.length), n: ctx.num(days.length) }),
-    taaraOn && fill(U('mu_count_tara'), { g: ctx.num(good) }),
+    taaraOn && `${ctx.num(good)} ${U('mu_tara_good')}`,
   ].filter(Boolean).join(' · ');
 
   const notes = h('details', { class: 'mu-notes', open: notesOpen || undefined, ontoggle: (e) => { notesOpen = e.target.open; } },

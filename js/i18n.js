@@ -109,6 +109,7 @@ export const T = {
     mu_warn: 'Avoided by one whose mother (chaturthī), brother (ṣaṣṭhī) or sister (chaturdaśī) is living: the tithi falls on the day.',
     mu_filter: 'Every chip starts selected: tap one to drop those days. For tārābala, tapping it stops the greying.',
     mu_key: 'What the marks mean',
+    adyatanataaraabalam: 'Today’s tārābala', sw_masa: 'Gregorian month',
     chandrabalam: 'Chandrabala', chandraashtamam: 'Chandrāṣṭama', janmaraashih: 'Janma-rāśi',
     bl_menu: 'The tārā and the moon\'s rāśi from your janma-nakṣatra, for the days ahead',
     bl_pick: 'Choose your janma-nakṣatra to see the tārā of each nakṣatra in the days ahead.',
@@ -119,7 +120,7 @@ export const T = {
     bl_note_chandra: 'Each line is the time the moon is in one rāśi, with its place counted from your janma-rāśi. The 1st, 3rd, 6th, 7th, 10th and 11th are good (✓); the 2nd, 5th and 9th are good in śukla pakṣa only, so a line can change at the amāvāsyā or pūrṇimā; the 4th, 8th and 12th, in red, are not. The 8th is chandrāṣṭama, listed above.',
     mu_count: '{n}',
     mu_count_shown: '{s} / {n}',
-    mu_count_tara: '{g} with good tārābala',
+    mu_tara_good: 'with good tārābala',
     mataani: 'Also on this page', guidelead: 'What each part of the pañcāṅga means, and how to read the times.',
   },
   hi: {

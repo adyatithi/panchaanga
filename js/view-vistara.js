@@ -96,7 +96,7 @@ export async function renderVistara(ctx, root) {
   if (naks.length === 2 && naks[0][1] != null && naks[0][1] < day.aahneya_end) shown.push(naks[1]);
   shown.forEach(([id, end], i) => {
     const from = i > 0 ? shown[i - 1][1] : null;
-    root.append(section(ctx, 'tara' + i, [L('taaraabalam'), ' — ', N.nakshatra(id),
+    root.append(section(ctx, 'tara' + i, [L('adyatanataaraabalam'), ' — ', N.nakshatra(id),
       // From and to as one range (06:48▸29:53*), or the one end there is.
       (from != null || end != null) && h('span', { class: 'time muted' }, ` ${from != null ? T(from) : ''}▸${end != null ? T(end) : ''}`)],
     taraGrid(ctx, N, id)));
