@@ -78,8 +78,24 @@ jobs:
           mkdir -p "$RUNNER_TEMP/site"
           rsync -a --exclude .git --exclude .github --exclude tools ./ "$RUNNER_TEMP/site/"
           if [ "${{ steps.nightly.outputs.present }}" = "yes" ]; then
-            rsync -a --exclude .git --exclude .github --exclude tools --exclude data/ics \
-              "$RUNNER_TEMP/nightly/" "$RUNNER_TEMP/site/nightly/"
+            # A nightly published with the site's data (data/FROM_MAIN, naming its cities) takes
+            # main's data afresh at every deploy, so it follows each data build too.
+            marker="$RUNNER_TEMP/nightly/data/FROM_MAIN"
+            if [ -f "$marker" ]; then
+              cities=$(cat "$marker")
+              n="$RUNNER_TEMP/site/nightly/data"
+              rsync -a --exclude .git --exclude .github --exclude tools --exclude /data/ \
+                "$RUNNER_TEMP/nightly/" "$RUNNER_TEMP/site/nightly/"
+              mkdir -p "$n/c"
+              rsync -a --exclude ics --exclude c data/ "$n/"
+              for c in ${cities//,/ }; do
+                if [ -d "data/c/$c" ]; then mkdir -p "$n/c/$c" && rsync -a "data/c/$c/" "$n/c/$c/"; fi
+              done
+              python3 tools/nightly_index.py "$n/index.json" "$cities"
+            else
+              rsync -a --exclude .git --exclude .github --exclude tools --exclude data/ics \
+                "$RUNNER_TEMP/nightly/" "$RUNNER_TEMP/site/nightly/"
+            fi
           fi
           du -sh "$RUNNER_TEMP/site" "$RUNNER_TEMP/site/nightly" 2>/dev/null || true
       - uses: actions/upload-pages-artifact@v3
