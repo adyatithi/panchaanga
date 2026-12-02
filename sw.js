@@ -2,7 +2,7 @@
 // Everything is served stale-while-revalidate, so a visit online refreshes what a later visit offline will see.
 // The stable site and the nightly one (under nightly/) share an origin, so each keeps to its own
 // caches, and the stable worker leaves the nightly pages, which have their own worker, alone.
-const VERSION = 'v52';
+const VERSION = 'v53';
 const NIGHTLY = /\/nightly\/$/.test(new URL(self.registration.scope).pathname);
 const FAMILY = NIGHTLY ? 'adyatithi-nightly-' : 'adyatithi-';
 const CACHE = FAMILY + VERSION;
@@ -24,8 +24,26 @@ self.addEventListener('fetch', (e) => {
   if (!NIGHTLY && url.pathname.startsWith(NIGHTLY_PATH)) return;
   // Calendar feeds are always fetched fresh: a stale copy would defeat subscribing.
   if (url.pathname.includes('/data/ics/')) return;
+  // The data's index is fetched fresh, past the browser's own cache too (kept for offline): it names the data build, which the
+  // other data files are asked for with (?b=…), so a new build is a new set of addresses. Each is
+  // kept once: a newer build's copy replaces the older one.
+  if (url.pathname.endsWith('/data/index.json')) {
+    e.respondWith(caches.open(CACHE).then((cache) => fetch(e.request, { cache: 'no-cache' }).then((res) => {
+      if (res.ok) cache.put(e.request, res.clone());
+      return res;
+    }).catch(() => cache.match(e.request))));
+    return;
+  }
+  const versioned = url.pathname.includes('/data/') && url.searchParams.has('b');
   e.respondWith(caches.open(CACHE).then(async (cache) => {
     const hit = await cache.match(e.request);
+    if (versioned && !hit) {
+      // A new build: drop the older copies of this file, then keep the new one.
+      return fetch(e.request).then(async (res) => {
+        if (res.ok) { await cache.delete(e.request, { ignoreSearch: true }); await cache.put(e.request, res.clone()); }
+        return res;
+      }).catch(() => cache.match(e.request, { ignoreSearch: true }));
+    }
     const fresh = fetch(e.request).then((res) => {
       if (res.ok) cache.put(e.request, res.clone());
       return res;

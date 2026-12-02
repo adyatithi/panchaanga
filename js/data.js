@@ -4,9 +4,20 @@ import { NIGHTLY } from './util.js';
 
 const cache = new Map();
 
+// Every file but index.json is asked for with the data build it belongs to (?b=…, from
+// index.json, which the service worker fetches fresh), so the first visit after a build gets the
+// new files rather than the copies kept for offline use.
+let buildTag = '';
+const url = (path) => 'data/' + path + (buildTag && path !== 'index.json' ? `?b=${buildTag}` : '');
+export const loadIndex = () => get('index.json').then((index) => {
+  const b = index.build || {};
+  buildTag = [b.date, b.adyatithi_panchaanga, b.jyotisha, b.adyatithi].filter(Boolean).join('.');
+  return index;
+});
+
 function get(path) {
   if (!cache.has(path)) {
-    const p = fetch('data/' + path).then((r) => {
+    const p = fetch(url(path)).then((r) => {
       if (!r.ok) throw new Error(`${path}: ${r.status}`);
       return r.json();
     });
@@ -16,7 +27,6 @@ function get(path) {
   return cache.get(path);
 }
 
-export const loadIndex = () => get('index.json');
 export const loadStatic = (script) => get(`static/${script}.json`);
 export const loadFestNames = (script) => get(`text/${script}/fest.json`);
 export const loadPhrases = (script) => get(`text/${script}/phr.json`);
@@ -95,7 +105,7 @@ export function prefetchYear(cityRec, date, script, build) {
         ...'0123456789abcdef'.split('').map((b) => `text/${script}/desc-${b}.json`),
       ];
       for (const f of files) {
-        if (!cache.has(f)) await fetch('data/' + f).then((r) => r.ok || Promise.reject(new Error(f)));
+        if (!cache.has(f)) await fetch(url(f)).then((r) => r.ok || Promise.reject(new Error(f)));
       }
       try { localStorage.setItem(key, '1'); } catch (e) { /* ignore */ }
     } catch (e) { prefetched.delete(key); }
