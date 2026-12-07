@@ -110,6 +110,7 @@ export const T = {
     mu_filter: 'Every chip starts selected: tap one to drop those days. For tārābala, tapping it stops the greying.',
     mu_key: 'What the marks mean',
     adyatanataaraabalam: 'Today’s tārābala', sw_masa: 'Gregorian month',
+    chandravegaankah: 'Chandravega-aṅka',
     chandrabalam: 'Chandrabala', chandraashtamam: 'Chandrāṣṭama', janmaraashih: 'Janma-rāśi',
     bl_menu: 'The tārā and the moon\'s rāśi from your janma-nakṣatra, for the days ahead',
     bl_pick: 'Choose your janma-nakṣatra to see the tārā of each nakṣatra in the days ahead.',

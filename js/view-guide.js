@@ -50,6 +50,7 @@ export function sections(ctx) {
       title: 'The five angas',
       items: [
         [L('tithih'), 'The lunar day: each 12° that the Moon gains on the Sun. Fifteen tithis of the bright half (śukla, ending with pūrṇimā) and fifteen of the dark half (kṛṣṇa, ending with amāvāsyā). The moon beside it shows the phase. The tithi named for a day is the one at sunrise.'],
+        [[h('span', { class: 'emoji-icon', 'aria-hidden': 'true' }, '💨'), ' 1–5 ', L('chandravegaankah')], 'At the right of the tithi line: how fast the Moon is moving at sunrise, from where it stands between its mandocca (apogee, where it is slowest) and its mandanīca (perigee, where it is fastest). 1 is near the mandocca, at about 12° a day; 5 near the mandanīca, at about 15° a day; 3 is midway. Its speed sets how long the tithis and nakṣatras of the next days run: about 20 hours each when it is fast, up to about 27 when it is slow. A teaching aid, computed from the Moon\'s position (Swiss Ephemeris); it is not on the PDF page.'],
         [L('nakshatram'), 'The Moon\'s mansion: its sidereal position in one of twenty-seven parts of 13°20′.'],
         [L('yogah'), 'The sum of the sidereal positions of the Sun and the Moon, in twenty-seven parts of 13°20′.'],
         [L('karanam'), 'Half a tithi. Seven karaṇas repeat through the month; four (śakuni, catuṣpāt, nāga, kiṁstughna) come once, around the new moon.'],
