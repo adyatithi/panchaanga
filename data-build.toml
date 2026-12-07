@@ -4,12 +4,14 @@
 
 [jyotisha]
 repository = "jyotisham/jyotisha"
-# master, with the month-at-kaala (#209), bOdhAyana-amAvAsyA (#211) and places (#212–#214: Seattle, Thoothukudi) fixes.
-commit = "1e05e88cdc3a88a4fec88e7b53117ce181c28b93"
+# master, with the anadhyayana cleanup in date order (deterministic across runs), the upAkarma
+# nirNaya hook, and the month-at-kaala, bOdhAyana-amAvAsyA and places fixes before them.
+commit = "04b82e64b982aefc0b7dc68b9eb4d026eb88a274"
 
 [adyatithi]
 repository = "jyotisham/adyatithi"
-commit = "a3860a98cdfe1bc00e50b247d4d6fdc1e33009e2"
+# master (#42): the upAkarma nirNaya entries and the Smriti Kaustubham shlokas; what jyotisha's pin points at.
+commit = "b3f6ee0a4b1e30214cccbc6113d8da41d99f9c36"
 
 [adyatithi-panchaanga]
 # The exporter. It lives in a private repository, read with the ADYATITHI_PANCHAANGA_TOKEN secret.

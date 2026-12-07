@@ -21,7 +21,8 @@ walk('js/app.js');
 const problems = [];
 for (const f of seen) if (!shell.has(f)) problems.push(`not in SHELL: ${f}`);
 for (const f of fs.readdirSync(path.join(dir, 'js'))) if (f.endsWith('.js') && !shell.has(`js/${f}`)) problems.push(`not in SHELL: js/${f}`);
-for (const f of shell) if (f !== './' && !fs.existsSync(path.join(dir, f))) problems.push(`in SHELL but missing: ${f}`);
+// data/ is the site's own (the data build writes it there), not part of app/.
+for (const f of shell) if (f !== './' && !f.startsWith('data/') && !fs.existsSync(path.join(dir, f))) problems.push(`in SHELL but missing: ${f}`);
 // Every module parses as the browser will read it (as a module: a plain `node --check` reads a .js
 // file as a script and can miss a slip such as an unclosed bracket in a module).
 for (const f of fs.readdirSync(path.join(dir, 'js')).filter((f) => f.endsWith('.js'))) {

@@ -125,8 +125,10 @@ export async function renderVarjya(ctx, root) {
     data.loadLines(ctx.settings.script).catch(() => ({})),
     data.loadNishiddhaTopics().catch(() => ({})),
   ]);
-  // The day's lines by activity, in the order the rules are gathered, each keeping the day's order.
-  const ids = day.nishiddha.filter((id) => lines[id]);
+  // The day's lines by activity, in the order the rules are gathered, each keeping the day's order;
+  // a line that only a festival's rule brings goes with that festival's collection.
+  const fest = day.nishiddha_f || {};
+  const ids = day.nishiddha.filter((id) => lines[id] && (!fest[id] || ctx.showKey(fest[id])));
   const groups = NISHIDDHA_TOPICS.map((t) => [t, ids.filter((id) => (topics[id] || 'etc') === t).map((id) => lines[id])])
     .filter(([, list]) => list.length);
   const { L } = ctx;
@@ -140,12 +142,15 @@ export async function renderVarjya(ctx, root) {
         h('div', { class: 'nishiddha reading' }, list.map((line) => h('p', null, verseLines(line)))))))
       : h('p', { class: 'empty' }, '—'));
   // What is commended today (the vihita rules), by activity, each with its note; folded at first.
-  if (day.vihita?.length) {
+  // A rule a festival brings (its id third) goes with that festival's collection.
+  const vihita = (day.vihita || []).map(([activity, items]) => [activity, items.filter(([v, , f]) => lines[v] && (!f || ctx.showKey(f)))])
+    .filter(([, items]) => items.length);
+  if (vihita.length) {
     root.append(h('section', { class: 'vihita' },
       h('h2', { class: 'vihita-head' }, `॥ ${L('kartum')} ॥`),
-      day.vihita.map(([activity, items]) => ctx.foldShut(`vihita-${activity}`,
+      vihita.map(([activity, items]) => ctx.foldShut(`vihita-${activity}`,
         h('span', { class: 'label' }, L(`vh_${activity}`), h('span', { class: 'muted' }, ` · ${ctx.num(items.length)}`)),
-        items.filter(([v]) => lines[v]).map(([v, n]) => h('div', { class: 'vihita-item' },
+        items.map(([v, n]) => h('div', { class: 'vihita-item' },
           lines[n] ? h('p', { class: 'vihita-note' }, lines[n]) : null,
           h('p', { class: 'vihita-verse', lang: 'sa' }, verseLines(lines[v]))))))));
   }

@@ -24,6 +24,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: write   # to start Publish site after adding a city
 
 concurrency:
   group: data-build
@@ -125,6 +126,9 @@ jobs:
             git pull --rebase -X theirs --no-edit origin main
             [ "$i" = 3 ] && exit 1
           done
+          # A run started from add-city.yml runs as GITHUB_TOKEN, whose push and completion start no
+          # workflows (not even Publish site's workflow_run); a dispatch is the one thing it may start.
+          gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
           if [ -n "$ISSUE" ]; then
             gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "Added: $CITY is now in the app (Kali ${{ steps.years.outputs.years }}), from the next publish, a few minutes from now."
             gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --reason completed
