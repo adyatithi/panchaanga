@@ -5,10 +5,10 @@
 [jyotisha]
 repository = "jyotisham/jyotisha"
 # Branch claude/adyatithi-panchaanga-pin: master as of 04b82e6 (the anadhyayana cleanup in date order,
-# the upAkarma nirNaya hook, ...) with the Saturday durmuhurta fix (master 3871706) and cache version
-# 0.0.5 (master b9dc1ed). Master has since moved its festival rules to Markdown; this stays on the
-# TOML rules until that is checked.
-commit = "ec7d2fce64dbbe9ac0f97a93810b44994f15ee94"
+# the upAkarma nirNaya hook, ...) with the Saturday durmuhurta fix (master 3871706, b9dc1ed) and
+# Rahu/Ketu by the mean node (master 22818ab; cache version 0.0.6). Master has since moved its festival
+# rules to Markdown; this stays on the TOML rules until that is checked.
+commit = "615689ede6307bbb3603ffe8f767b5c40bcf7188"
 
 [adyatithi]
 repository = "jyotisham/adyatithi"
