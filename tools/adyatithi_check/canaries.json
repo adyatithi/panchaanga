@@ -1,0 +1,27 @@
+{
+  "_about": "Festivals that must exist in adyatithi as jyotisha reads it, with the repository and timing they are expected to have. A failure here means an adyatithi (or jyotisha) change moved or lost a festival the app, the Ashtanga app or the site relies on. Update an entry only on purpose, in the same commit that bumps the pin in data-build.toml. timing: [month_type, month_number, anga_type, anga_number], or null where the rule is not a plain month/anga rule. year: true for festivals that must fall at least once in every Kali year of every city (the data gate checks these).",
+  "min_rules": 1600,
+  "empty_repos_ok": [],
+  "festivals": {
+    "zrIvinAyaka-caturthI":        {"repo": "devatA/gaNapati",       "timing": ["lunar_month", 6, "tithi", 4],   "year": true},
+    "mahAzivarAtriH":              {"repo": "devatA/shaiva",         "timing": ["lunar_month", 11, "tithi", 29], "year": true},
+    "akSaya-tRtIyA":               {"repo": "general",               "timing": ["lunar_month", 2, "tithi", 3],   "year": true},
+    "dIpAvalI_or_lakSmI-kubEra-pUjA": {"repo": "general",            "timing": ["lunar_month", 7, "tithi", 30],  "year": true},
+    "naraka-caturdazI-snAnam":     {"repo": "general",               "timing": ["lunar_month", 7, "tithi", 29],  "year": true},
+    "vasantanavarAtra-ArambhaH":   {"repo": "general",               "timing": ["lunar_month", 1, "tithi", 1],   "year": true},
+    "zarannavarAtra-ArambhaH":     {"repo": "general",               "timing": ["lunar_month", 7, "tithi", 1],   "year": true},
+    "zarannavarAtra-samApanam":    {"repo": "general",               "timing": ["lunar_month", 7, "tithi", 9],   "year": true},
+    "yugAdiH":                     {"repo": "time_focus/yugAdiH",    "timing": ["lunar_month", 1, "tithi", 1]},
+    "yajurvEda-upAkarma":          {"repo": "gRhya/general",         "timing": ["lunar_month", 5, "tithi", 15],  "year": true},
+    "taittirIya-upAkarma_haste":   {"repo": "gRhya/Apastamba",       "timing": ["lunar_month", 5, "nakshatra", 13]},
+    "kAJcI_68_jagadguru_zrI~candrazEkharEndra_sarasvatI_7_ArAdhanA": {"repo": "mahApuruSha/kAnchI-maTha", "timing": ["lunar_month", 9, "tithi", 27], "year": true},
+    "kAJcI_68_jagadguru_zrI~candrazEkharEndra_sarasvatI_7_jayantI":  {"repo": "mahApuruSha/kAnchI-maTha", "timing": ["sidereal_solar_month", 2, "nakshatra", 17], "year": true},
+    "vaikuNTha-EkAdazI":           {"repo": "time_focus/monthly/ekAdashI", "timing": null},
+    "devi-parva-1":                {"repo": "devatA/devIparva",      "timing": ["lunar_month", 1, "tithi", 28],  "year": true},
+    "devi-parva-9":                {"repo": "devatA/devIparva",      "timing": ["lunar_month", 9, "tithi", 5],   "year": true},
+    "pancha-parva-1":              {"repo": "devatA/devIparva",      "timing": ["lunar_month", 0, "tithi", 30],  "year": true},
+    "pancha-parva-2":              {"repo": "devatA/devIparva",      "timing": ["lunar_month", 0, "tithi", 15],  "year": true},
+    "mahAtArA~jayantI":            {"repo": "devatA/dashamahAvidyA", "timing": ["lunar_month", 1, "tithi", 4],   "year": true},
+    "kamalA~jayantI":              {"repo": "devatA/dashamahAvidyA", "timing": ["lunar_month", 9, "tithi", 30],  "year": true}
+  }
+}
