@@ -1,0 +1,107 @@
+# Watches jyotisha and adyatithi for changes that would break or move this app's festivals, before
+# they reach data-build.toml.
+#
+# * On a pull request that changes data-build.toml: checks the proposed pins (tools/adyatithi_check/
+#   check_rules.py) and lists, festival by festival, what moving from the base branch's pins changes.
+#   Removed festivals and repository/timing changes are listed first: read them before merging.
+# * Weekly, and by hand: does the same for the heads of jyotisha (master) and adyatithi (its default
+#   branch) against the pins, so that a breaking upstream change shows up here as a failed run (and
+#   a mail to whoever watches this repository) before anyone tries to move a pin.
+name: adyatithi watch
+
+on:
+  schedule:
+    - cron: "41 4 * * 3"   # Wednesday, between the weekly data builds
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - data-build.toml
+      - tools/adyatithi_check/**
+      - .github/workflows/adyatithi-watch.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Pins
+        id: pins
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import os, subprocess, tomllib
+          new = tomllib.load(open("data-build.toml", "rb"))
+          if os.environ["EVENT"] == "pull_request":
+              old = tomllib.loads(subprocess.check_output(["git", "show", os.environ["BASE"] + ":data-build.toml"], text=True))
+              print(f"old_jyotisha={old['jyotisha']['commit']}")
+              print(f"old_adyatithi={old['adyatithi']['commit']}")
+              print(f"new_jyotisha={new['jyotisha']['commit']}")
+              print(f"new_adyatithi={new['adyatithi']['commit']}")
+              print("label=the proposed pins")
+          else:
+              print(f"old_jyotisha={new['jyotisha']['commit']}")
+              print(f"old_adyatithi={new['adyatithi']['commit']}")
+              print("new_jyotisha=")      # the default branches
+              print("new_adyatithi=")
+              print("label=jyotisha and adyatithi heads")
+          PY
+
+      - uses: actions/checkout@v4
+        with: { repository: jyotisham/jyotisha, ref: "${{ steps.pins.outputs.old_jyotisha }}", path: old/jyotisha }
+      - uses: actions/checkout@v4
+        with: { repository: jyotisham/adyatithi, ref: "${{ steps.pins.outputs.old_adyatithi }}", path: old/adyatithi }
+      - uses: actions/checkout@v4
+        with: { repository: jyotisham/jyotisha, ref: "${{ steps.pins.outputs.new_jyotisha }}", path: new/jyotisha }
+      - uses: actions/checkout@v4
+        with: { repository: jyotisham/adyatithi, ref: "${{ steps.pins.outputs.new_adyatithi }}", path: new/adyatithi }
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Self-test the data gate
+        run: python3 tools/adyatithi_check/test_check_data.py
+
+      - name: Install
+        run: |
+          for side in old new; do
+            rm -rf $side/jyotisha/jyotisha/panchaanga/temporal/festival/data
+            ln -s "$PWD/$side/adyatithi" $side/jyotisha/jyotisha/panchaanga/temporal/festival/data
+          done
+          pip install pyswisseph astropy scipy pandas sanskrit_data indic_transliteration icalendar \
+            convertdate pytz geocoder geopy numpy jsonpickle methodtools timebudget toml click doc-curation
+          echo "jyotisha: $(git -C old/jyotisha rev-parse --short HEAD) -> $(git -C new/jyotisha rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "adyatithi: $(git -C old/adyatithi rev-parse --short HEAD) -> $(git -C new/adyatithi rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the current pins
+        env: { PYTHONWARNINGS: ignore }
+        run: PYTHONPATH=old/jyotisha python3 tools/adyatithi_check/check_rules.py --dump old.json
+
+      - name: Check ${{ steps.pins.outputs.label }}
+        env: { PYTHONWARNINGS: ignore }
+        run: |
+          set -o pipefail
+          { echo '```'; PYTHONPATH=new/jyotisha python3 tools/adyatithi_check/check_rules.py --dump new.json | grep -v ' took '; echo '```'; } \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Informational: what the change does to each festival. Not a gate, since adyatithi is edited
+      # on purpose; the gates are the check above and the data build's check_data.py.
+      - name: What changes
+        if: always() && hashFiles('old.json') != '' && hashFiles('new.json') != ''
+        run: python3 tools/adyatithi_check/diff_rules.py old.json new.json --markdown --show 2 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rule-dumps
+          path: "*.json"
+          if-no-files-found: ignore
