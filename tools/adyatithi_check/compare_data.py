@@ -96,8 +96,14 @@ def main():
   examples = collections.defaultdict(list)
   unexplained_ids = collections.defaultdict(set)
 
-  def note(kind, fid, detail):
-    key = ("explained " if fid.split("#")[0] in explained else "") + kind
+  def is_explained(fid):
+    """fid, or a festival jyotisha composes from one: aGgArakI~X or ravivAra-X is X on a Tuesday or
+    Sunday and carries X's verses, so a content change to X shows up in it too."""
+    base = fid.split("#")[0]
+    return base in explained or any(base.endswith(sep + e) for e in explained for sep in "~-")
+
+  def note(kind, fid, detail, because=None):
+    key = ("explained " if because or is_explained(fid) else "") + kind
     counts[key] += 1
     if not key.startswith("explained"):
       unexplained_ids[kind].add(fid)
@@ -119,7 +125,11 @@ def main():
         eo, en = dict(o[k]), dict(n[k])
         xo, xn = eo.pop("x", None), en.pop("x", None)
         if eo != en:
-          note("festival entry changed", k, f"{city} {date}: {eo} -> {en}")
+          only_n = {f for f in set(eo) | set(en) if eo.get(f) != en.get(f)} == {"n"}
+          # 'n' is the festival's place in the day's list: it moves when another festival joins or
+          # leaves the day, which is reported (and judged) on its own.
+          note("festival entry changed", k, f"{city} {date}: {eo} -> {en}",
+               because=only_n and set(o) != set(n))
         fid = n[k]["id"]
         for s in scripts:
           if norm(old.name(s, fid)) != norm(new.name(s, fid)):
