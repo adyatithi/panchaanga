@@ -78,7 +78,7 @@ jobs:
             ln -s "$PWD/$side/adyatithi" $side/jyotisha/jyotisha/panchaanga/temporal/festival/data
           done
           pip install pyswisseph astropy scipy pandas sanskrit_data indic_transliteration icalendar \
-            convertdate pytz geocoder geopy numpy jsonpickle methodtools timebudget toml click doc-curation
+            convertdate pytz geocoder geopy numpy jsonpickle methodtools timebudget toml click doc-curation md-curation
           echo "jyotisha: $(git -C old/jyotisha rev-parse --short HEAD) -> $(git -C new/jyotisha rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
           echo "adyatithi: $(git -C old/adyatithi rev-parse --short HEAD) -> $(git -C new/adyatithi rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
 

@@ -4,16 +4,20 @@
 
 [jyotisha]
 repository = "jyotisham/jyotisha"
-# Branch claude/adyatithi-panchaanga-pin: master as of 04b82e6 (the anadhyayana cleanup in date order,
-# the upAkarma nirNaya hook, ...) with the Saturday durmuhurta fix (master 3871706, b9dc1ed) and
-# Rahu/Ketu by the mean node (master 22818ab; cache version 0.0.6). Master has since moved its festival
-# rules to Markdown; this stays on the TOML rules until that is checked.
-commit = "615689ede6307bbb3603ffe8f767b5c40bcf7188"
+# master 22818ab: the last commit before master replaced the Swiss Ephemeris with astropy (c2a1317)
+# and began delegating to the Rust jyotishar. It reads adyatithi's Markdown rules (from 5f19bb0) and
+# has the Saturday durmuhurta fix and Rahu/Ketu by the mean node. Its panchaanga is the same as the
+# previous pin's (615689e, the same fixes on the TOML-only reader) to the line, but for the festival
+# links, which now go to jyotisham.github.io/adyatithi instead of a TOML file on GitHub.
+commit = "22818ab3085c711f3d9e5330babdbd9e404b2485"
 
 [adyatithi]
 repository = "jyotisham/adyatithi"
-# master (#42): the upAkarma nirNaya entries and the Smriti Kaustubham shlokas; what jyotisha's pin points at.
-commit = "b3f6ee0a4b1e30214cccbc6113d8da41d99f9c36"
+# content (its default branch; master is now only its Hugo site): the rules as Hugo-style Markdown
+# (from 8ff2918), with the content added since (xatra-later references and date fixes, madhUka-pUjA,
+# viSNu-pavitrArOpaNam, verses). The move from the previous pin (b3f6ee0, the TOML just before the
+# migration) was checked rule by rule and day by day: tools/adyatithi_check/.
+commit = "f7a8186cb06ac0456cbc330356250405000843b0"
 
 [adyatithi-panchaanga]
 # The exporter. It lives in a private repository, read with the ADYATITHI_PANCHAANGA_TOKEN secret.

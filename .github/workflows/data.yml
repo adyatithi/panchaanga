@@ -78,7 +78,7 @@ jobs:
           rm -rf deps/jyotisha/jyotisha/panchaanga/temporal/festival/data
           ln -s "$PWD/deps/adyatithi" deps/jyotisha/jyotisha/panchaanga/temporal/festival/data
           pip install pyswisseph astropy scipy pandas sanskrit_data indic_transliteration icalendar \
-            convertdate pytz geocoder geopy numpy jsonpickle methodtools timebudget toml click doc-curation
+            convertdate pytz geocoder geopy numpy jsonpickle methodtools timebudget toml click doc-curation md-curation
           pip install --no-deps -e deps/jyotisha -e deps/adyatithi-panchaanga
 
       # Fails when jyotisha reads too few of adyatithi's rules (the two pins straddle adyatithi's
