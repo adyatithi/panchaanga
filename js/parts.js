@@ -183,6 +183,8 @@ export function angaLine(ctx, day, key, { detail = false } = {}) {
       row.append(one(id, null, null, 'next', h('span', { class: 'anga-run' }, '▸▸')));
     }
   });
+  // The chandravega-anka at sunrise, 1 (mandocca, slowest) .. 5 (mandanica, fastest): a teaching aid.
+  if (key === 'tithi' && day.vega != null) row.append(h('span', { class: 'anga-vega', title: ctx.S.labels.chandravegaankah ?? '' }, h('span', { class: 'emoji-icon', 'aria-hidden': 'true' }, '💨'), String(day.vega)));
   return row;
 }
 

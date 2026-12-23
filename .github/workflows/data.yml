@@ -24,6 +24,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: write   # to start Publish site after adding a city
 
 concurrency:
   group: data-build
@@ -77,8 +78,16 @@ jobs:
           rm -rf deps/jyotisha/jyotisha/panchaanga/temporal/festival/data
           ln -s "$PWD/deps/adyatithi" deps/jyotisha/jyotisha/panchaanga/temporal/festival/data
           pip install pyswisseph astropy scipy pandas sanskrit_data indic_transliteration icalendar \
-            convertdate pytz geocoder geopy numpy jsonpickle methodtools timebudget toml click doc-curation
+            convertdate pytz geocoder geopy numpy jsonpickle methodtools timebudget toml click doc-curation md-curation
           pip install --no-deps -e deps/jyotisha -e deps/adyatithi-panchaanga
+
+      # Fails when jyotisha reads too few of adyatithi's rules (the two pins straddle adyatithi's
+      # TOML -> Markdown move, a folder was renamed, ...) or a canary festival moved: building on
+      # that would publish a panchaanga without its festivals, and raise nothing.
+      - name: Check festival rules
+        env:
+          PYTHONWARNINGS: ignore
+        run: python3 tools/adyatithi_check/check_rules.py
 
       - name: Kali years
         id: years
@@ -125,10 +134,18 @@ jobs:
             git pull --rebase -X theirs --no-edit origin main
             [ "$i" = 3 ] && exit 1
           done
+          # A run started from add-city.yml runs as GITHUB_TOKEN, whose push and completion start no
+          # workflows (not even Publish site's workflow_run); a dispatch is the one thing it may start.
+          gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
           if [ -n "$ISSUE" ]; then
             gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "Added: $CITY is now in the app (Kali ${{ steps.years.outputs.years }}), from the next publish, a few minutes from now."
             gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --reason completed
           fi
+
+      # Refuses a build that lost festivals against the data now published (see the script).
+      - name: Check data
+        if: inputs.add_city == ''
+        run: python3 tools/adyatithi_check/check_data.py --old data --new "$RUNNER_TEMP/data"
 
       - name: Publish if changed
         if: inputs.add_city == ''

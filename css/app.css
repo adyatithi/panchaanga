@@ -207,6 +207,7 @@ a { color: var(--blue); }
 .anga-end { display: inline-flex; align-items: baseline; }
 .gh { margin-left: .25em; }
 .anga.prev, .anga.next { color: var(--ink-3); }
+.anga-vega { margin-left: auto; white-space: nowrap; }
 .anga-run { letter-spacing: -.5em; font-size: .75em; margin-left: .1rem; padding-right: .3em; }
 .badge { font-size: .6875rem; background: var(--hair); padding: 0 .3rem; align-self: center; }
 .angas.detail .anga-line { font-size: 1.125rem; }
