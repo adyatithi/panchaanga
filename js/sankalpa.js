@@ -14,6 +14,7 @@ const PH_RE = /⟦(-?\d+):\*?⟧/g;
 const count = (s, ch) => s.split(ch).length - 1;
 const lstrip = (s, chars) => { let i = 0; while (i < s.length && chars.includes(s[i])) i++; return s.slice(i); };
 const rstrip = (s, chars) => { let i = s.length; while (i > 0 && chars.includes(s[i - 1])) i--; return s.slice(0, i); };
+const tropicalAyana = (day) => ((day.ayana - 2 + 12) % 12) + 1;
 const balance = (s) => s + ')'.repeat(Math.max(0, count(s, '(') - count(s, ')')));
 
 // The spans as jyotisha's sunrise_day_angas has them: the data appends the anga running at the
@@ -129,9 +130,11 @@ export function sankalpaText(day, samvatsara, K, T) {
   if (karStr.split(';').at(-1).includes(':')) karStr += `); ${K.karana[(karId % 60) + 1]})`;
   karStr = balance(rstrip(lstrip(karStr, '; '), '() '));
 
-  // ayana, rtu and the months
+  // ayana, rtu and the months. The ayana is by the tropical Sun (day.ayana is the tropical month,
+  // as the original's (tropical month - 2) % 12 + 1 indexes it): uttaraayana from the winter
+  // solstice, as the head of the page has it. The rtu and the months stay solar (sidereal).
   const sm = day.saura.m;
-  const ayana = K.ayana[sm];
+  const ayana = K.ayana[tropicalAyana(day)];
   const rtu = K.rtu[sm];
   const chandra = K.chandra[String(day.chandra)] || '';
   let month;
@@ -180,7 +183,7 @@ export function sankalpaAt(day, samvatsara, K, t, nextChandra) {
   const chandra = K.chandra[String(newMoon && nextChandra != null ? nextChandra : day.chandra)] || '';
   const vowel = (key, id) => K.vowel[key].includes(id);
   const parts = [
-    K.samvatsara[samvatsara], K.ayana[m], K.rtu[m], `${K.saura[m]}${chandra}`, K.paksha[tithi <= 15 ? 0 : 1],
+    K.samvatsara[samvatsara], K.ayana[tropicalAyana(day)], K.rtu[m], `${K.saura[m]}${chandra}`, K.paksha[tithi <= 15 ? 0 : 1],
     `${K.tithi[tithi]} ${K.zubha}`,
     K.vara[day.wd][vowel('nakshatra', nak) ? 0 : 1],
     K.nakshatra[nak] + K.yukta[vowel('yoga', yoga) ? 0 : 1],
