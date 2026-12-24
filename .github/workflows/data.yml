@@ -1,5 +1,5 @@
 # Regenerates data/ once a week: the current Kali year and one either side, for the exporter's
-# default cities, with the jyotisha and adyatithi commits pinned in data-build.toml. Commits only
+# default cities (and the year after next for the cities in data-build.toml's [next-year]), with the jyotisha and adyatithi commits pinned in data-build.toml. Commits only
 # when something changed. Can also be started by hand from the Actions tab.
 name: Weekly data build
 
@@ -47,6 +47,7 @@ jobs:
           print(f"adyatithi={p['adyatithi']['commit']}")
           print(f"exporter_repo={p['adyatithi-panchaanga']['repository']}")
           print(f"exporter_ref={p['adyatithi-panchaanga']['ref']}")
+          print(f"next_year_cities={','.join(p.get('next-year', {}).get('cities', []))}")
           PY
 
       - uses: actions/checkout@v4
@@ -98,6 +99,7 @@ jobs:
           # A Kali year begins at mesha sankranti, mid-April (5128 began in April 2026).
           k = t.year + 3102 if (t.month, t.day) >= (4, 14) else t.year + 3101
           print(f"years={k - 1},{k},{k + 1}")
+          print(f"next_year={k + 2}")
           PY
 
       - name: Build
@@ -111,6 +113,18 @@ jobs:
           --cities "$(grep -v '^#' data-cities.txt | paste -sd, -)"
           --janma-from data ${{ inputs.recompute_janma && '--recompute-janma' || '' }}
           > build.log 2>&1 || (tail -50 build.log; exit 1)
+
+      # The year after next, for a few cities only (data-build.toml's [next-year]), added to the
+      # same build (runs are additive: the index and text tables are merged).
+      - name: Build the year after next
+        if: inputs.add_city == '' && steps.pins.outputs.next_year_cities != ''
+        env:
+          PYTHONWARNINGS: ignore
+        run: >-
+          adyatithi generate app-data --years ${{ steps.years.outputs.next_year }} --output-dir "$RUNNER_TEMP/data"
+          --cities "${{ steps.pins.outputs.next_year_cities }}"
+          --janma-from data ${{ inputs.recompute_janma && '--recompute-janma' || '' }}
+          > build-next.log 2>&1 || (tail -50 build-next.log; exit 1)
 
       # Adding a city: build it alone, straight into data/ (the index and text tables are merged),
       # and add it to data-cities.txt so that the weekly build keeps it.

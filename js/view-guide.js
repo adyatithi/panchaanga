@@ -136,7 +136,7 @@ export function sections(ctx) {
       title: 'How it is computed',
       items: [
         ['jyotisha', 'All times are computed with the open-source jyotisha library, which uses the Swiss Ephemeris, with the Citrā ayanāṁśa (Spica at 180°). Festivals are assigned by the rules in the adyatithi repository. This is the same code that produces the printed Adyatithi pañcāṅga, and a test checks that the app shows what the PDFs print.'],
-        [L('nagaram'), 'Each city\'s data is computed in advance for three years, and rebuilt every week. A requested place is added by hand, after a look at the requests.'],
+        [L('nagaram'), 'Each city\'s data is computed in advance for three years (the current Kali year and one either side; for Kāñcīpuram, Chennai, Delhi, Kolkata and Mumbai, also the year after next), and rebuilt every week. A requested place is added by hand, after a look at the requests.'],
       ],
     },
   ];

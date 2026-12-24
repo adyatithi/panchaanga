@@ -12,7 +12,9 @@ fails (exit 1) when:
   * a repository the old data had is gone from repos.json, or repos.json's festival map shrinks by
     more than --max-total-drop;
   * a canary festival marked "year" in canaries.json (or a variant of it) does not fall in a Kali
-    year of a city.
+    year of a city. A canary of lunar month m may be missing from a city-year that has an adhika
+    month m: the nija month then begins on or after mesha sankranti, in the next Kali year (in 2029
+    the nija Caitra begins on 14 April, so Kali 5130 has no Caitra zukla at all).
 
 This is the last line of defence: it catches every way of losing festivals (a pin mismatch, a
 folder rename, a parser change) whatever caused it. Year-on-year the counts barely move, since the
@@ -37,15 +39,25 @@ def counts(root, city, kali, fest_repo):
   meta = load(os.path.join(root, "c", city, str(kali), "meta.json"))
   by_repo = collections.Counter()
   ids = set()
+  months = set()
   for ym in meta["months"]:
     for day in load(os.path.join(root, "c", city, str(kali), ym + ".json")):
       if not (meta["start"] <= day["date"] < meta["end"]):
         continue
+      if day.get("chandra") is not None:
+        months.add(day["chandra"])
       for e in day.get("fest", []):
         key = e.get("k", e["id"])
         by_repo[fest_repo.get(key) or fest_repo.get(e["id"]) or "(generated)"] += 1
         ids.add(e["id"])
-  return by_repo, ids
+  return by_repo, ids, months
+
+
+def adhika_excuses(canary, months):
+  """Whether a missing canary is explained by an adhika month: its lunar month m has an adhika month
+  (numbered m - 0.5) in this city-year."""
+  timing = canary.get("timing")
+  return bool(timing) and timing[0] == "lunar_month" and (timing[1] - 0.5) in months
 
 
 def main():
@@ -57,7 +69,7 @@ def main():
   ap.add_argument("--max-repo-drop", type=float, default=0.20)
   ap.add_argument("--min-repo", type=int, default=10)
   args = ap.parse_args()
-  canaries = [k for k, v in load(args.canaries)["festivals"].items() if v.get("year")]
+  canaries = {k: v for k, v in load(args.canaries)["festivals"].items() if v.get("year")}
   errors = []
 
   new_index = load(os.path.join(args.new, "index.json"))
@@ -78,15 +90,16 @@ def main():
   for c in new_index["cities"]:
     for y in c["years"]:
       city, kali = c["id"], y["kali"]
-      new_by_repo, new_fest = counts(args.new, city, kali, new_repos["fest"])
+      new_by_repo, new_fest, new_months = counts(args.new, city, kali, new_repos["fest"])
       # A canary must fall in every Kali year of every city: as itself or as a variant jyotisha
       # names for a special day (ravivAra-mahAzivarAtriH, akSaya-tRtIyA~(alabhyam–budha-rOhiNI)).
-      missing = [k for k in canaries if not any(k in f for f in new_fest)]
+      missing = [k for k, v in canaries.items()
+                 if not any(k in f for f in new_fest) and not adhika_excuses(v, new_months)]
       if missing:
         errors.append(f"{city} {kali}: canary festival(s) missing: {', '.join(missing)}")
       if (city, kali) not in old_years:
         continue
-      old_by_repo, _ = counts(args.old, city, kali, old_repos["fest"])
+      old_by_repo, _, _ = counts(args.old, city, kali, old_repos["fest"])
       ot, nt = sum(old_by_repo.values()), sum(new_by_repo.values())
       if ot and nt < ot * (1 - args.max_total_drop):
         errors.append(f"{city} {kali}: festival occurrences {ot} -> {nt} ({(nt - ot) / ot:+.1%})")

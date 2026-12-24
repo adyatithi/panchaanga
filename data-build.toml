@@ -26,3 +26,8 @@ commit = "f7a8186cb06ac0456cbc330356250405000843b0"
 # The exporter. It lives in a private repository, read with the ADYATITHI_PANCHAANGA_TOKEN secret.
 repository = "karthikraman/adyatithi-panchaanga"
 ref = "main"
+
+[next-year]
+# Cities that also get the year after next (the current Kali year + 2: 5130 until mesha sankranti
+# 2027, then 5131), on top of the three years every city gets. Ids as in data-cities.txt.
+cities = ["Kanchipuram", "Chennai", "NewDelhi", "Kolkata", "Mumbai"]
