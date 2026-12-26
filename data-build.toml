@@ -21,7 +21,10 @@ repository = "jyotisham/adyatithi"
 # (from 8ff2918), with the content added since (xatra-later references and date fixes, madhUka-pUjA,
 # viSNu-pavitrArOpaNam, verses). The move from the previous pin (b3f6ee0, the TOML just before the
 # migration) was checked rule by rule and day by day: tools/adyatithi_check/.
-commit = "f7a8186cb06ac0456cbc330356250405000843b0"
+# 0c914d54 adds, over f7a8186: English descriptions for 25 festivals (#49), daxiNa-viSuva described
+# as the autumnal equinox (#50), the TOML comments the migration dropped (#51) and a Noakhali
+# reference fix. Checked: no festival or date changes, only description text.
+commit = "0c914d54912c25b2b65f352ce0b4f5707efe3f16"
 
 [adyatithi-panchaanga]
 # The exporter. It lives in a private repository, read with the ADYATITHI_PANCHAANGA_TOKEN secret.
