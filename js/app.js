@@ -219,6 +219,11 @@ function renderTopbar(ctx) {
     type: 'date', id: 'date-picker', class: 'date-input', value: date, min: ctx.range?.start, max: ctx.range?.end,
     'aria-label': ctx.L('dinam'),
     onchange: (e) => e.target.value && go({ date: clampDate(city, e.target.value) }),
+    // On a phone a tap on the (invisible) field opens the picker; on a desktop a click only puts the
+    // cursor in the field, and the calendar opens from its own icon, hidden here. So open it.
+    onclick: (e) => {
+      if (matchMedia('(pointer: fine)').matches) try { e.target.showPicker?.(); } catch { /* not allowed: the field still works */ }
+    },
   });
   topbar.replaceChildren(
     h('button', { class: 'city-btn', type: 'button', onclick: () => openSettings(ctx), 'aria-label': ctx.L('vinyaasah') },
@@ -251,6 +256,13 @@ const RENDERERS = { janma: renderJanma, abhyanga: renderMuhurta, kshaura: render
   anyat: renderMore, varjya: renderVarjya, nava: renderNava, guide: renderGuide,
   shannavati: renderShannavati, feedback: renderFeedback, contribute: renderContribute, thanks: renderThanks, smarana: renderReminders,
   saura: renderSaura, chandra: renderChandra, taarabala: renderBala, chandrabala: renderBala, settings: renderSettings, privacy: renderPrivacy, blog: renderBlog };
+
+// Where each page was left (its scroll, and its list's), so that coming back to it, by a tab or the
+// back button, finds it there. Kept for this visit only, and only for the same day (the festival list:
+// the same year), city and script.
+const leftAt = new Map();
+const memoryKey = (route, ctx) => [route.view, ctx.city.id, settings.script,
+  route.view === 'parva' ? data.yearFor(ctx.city, ctx.date)?.kali : ctx.date].join('|');
 
 // Each minute on a live page: the page is built again off screen, and if nothing has changed but
 // its live parts (marked data-live), only those are swapped in, so folds, scroll and the rest stay
@@ -290,11 +302,14 @@ async function render({ soft = false } = {}) {
   // Views append optional pieces; skip the ones that are absent.
   view.append = (...c) => Element.prototype.append.apply(view, c.flat().filter((x) => x != null && x !== false));
   const same = main.dataset.view === route.view + '|' + ctx.date + '|' + settings.script;
-  const keepScroll = same ? window.scrollY : 0;
   // A page with a scrolling region (.pane-scroll) keeps its top part in place: only that region
-  // scrolls. Its position is kept across a re-render of the same page.
+  // scrolls. Its position is kept across a re-render of the same page, and when the reader comes back.
   const oldPane = main.querySelector('.pane-scroll');
-  const keepPane = same && oldPane ? oldPane.scrollTop : null;
+  if (main.dataset.memory) leftAt.set(main.dataset.memory.split('|')[0], { key: main.dataset.memory, y: window.scrollY, pane: oldPane ? oldPane.scrollTop : null });
+  const memory = memoryKey(route, ctx);
+  const back = !same && leftAt.get(route.view)?.key === memory ? leftAt.get(route.view) : null;
+  const keepScroll = same ? window.scrollY : back ? back.y : 0;
+  const keepPane = same && oldPane ? oldPane.scrollTop : back ? back.pane : null;
   try {
     await RENDERERS[route.view](ctx, view);
   } catch (e) {
@@ -310,6 +325,7 @@ async function render({ soft = false } = {}) {
   document.body.classList.toggle('pane', !!pane);
   main.replaceChildren(view);
   main.dataset.view = route.view + '|' + ctx.date + '|' + settings.script;
+  main.dataset.memory = memory;
   data.prefetchYear(ctx.city, ctx.date, settings.script, index.build);
   window.scrollTo(0, pane ? 0 : keepScroll);
   if (pane && keepPane != null) pane.scrollTop = keepPane;

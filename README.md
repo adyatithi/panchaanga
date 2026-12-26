@@ -95,7 +95,7 @@ PDF pipeline. The app is developed there under `app/` and copied here.
 ## Weekly data build
 
 `.github/workflows/data.yml` rebuilds `data/` every Saturday night (UTC), and can be started by hand
-from the Actions tab. It computes the current Kali year and one either side, for the exporter's
+from the Actions tab. It computes the current Kali year and one either side (and the year after next for the cities in `data-build.toml`'s `[next-year]`), for the exporter's
 default cities, with the jyotisha and adyatithi commits pinned in `data-build.toml`, and commits
 only when the data changed. To move to newer rules, change the commits in `data-build.toml`.
 

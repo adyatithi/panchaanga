@@ -42,13 +42,17 @@ jobs:
           new = tomllib.load(open("data-build.toml", "rb"))
           if os.environ["EVENT"] == "pull_request":
               old = tomllib.loads(subprocess.check_output(["git", "show", os.environ["BASE"] + ":data-build.toml"], text=True))
+              print(f"old_jyotisha_repo={old['jyotisha']['repository']}")
               print(f"old_jyotisha={old['jyotisha']['commit']}")
               print(f"old_adyatithi={old['adyatithi']['commit']}")
+              print(f"new_jyotisha_repo={new['jyotisha']['repository']}")
               print(f"new_jyotisha={new['jyotisha']['commit']}")
               print(f"new_adyatithi={new['adyatithi']['commit']}")
               print("label=the proposed pins")
           else:
+              print(f"old_jyotisha_repo={new['jyotisha']['repository']}")
               print(f"old_jyotisha={new['jyotisha']['commit']}")
+              print(f"new_jyotisha_repo={new['jyotisha']['repository']}")
               print(f"old_adyatithi={new['adyatithi']['commit']}")
               print("new_jyotisha=")      # the default branches
               print("new_adyatithi=")
@@ -56,11 +60,11 @@ jobs:
           PY
 
       - uses: actions/checkout@v4
-        with: { repository: jyotisham/jyotisha, ref: "${{ steps.pins.outputs.old_jyotisha }}", path: old/jyotisha }
+        with: { repository: "${{ steps.pins.outputs.old_jyotisha_repo }}", ref: "${{ steps.pins.outputs.old_jyotisha }}", path: old/jyotisha }
       - uses: actions/checkout@v4
         with: { repository: jyotisham/adyatithi, ref: "${{ steps.pins.outputs.old_adyatithi }}", path: old/adyatithi }
       - uses: actions/checkout@v4
-        with: { repository: jyotisham/jyotisha, ref: "${{ steps.pins.outputs.new_jyotisha }}", path: new/jyotisha }
+        with: { repository: "${{ steps.pins.outputs.new_jyotisha_repo }}", ref: "${{ steps.pins.outputs.new_jyotisha }}", path: new/jyotisha }
       - uses: actions/checkout@v4
         with: { repository: jyotisham/adyatithi, ref: "${{ steps.pins.outputs.new_adyatithi }}", path: new/adyatithi }
 

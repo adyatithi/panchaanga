@@ -215,15 +215,15 @@ a { color: var(--blue); }
 .lagna { white-space: nowrap; }
 
 /* ---------- observances ---------- */
-.fests { padding: 1.4rem 0; display: flex; flex-direction: column; align-items: center; }
+.fests { padding: 1rem 0; display: flex; flex-direction: column; align-items: center; }
 .fest-icons { display: flex; gap: .6rem; align-items: center; }
 .fest-icon { object-fit: contain; }
 :root[data-theme="dark"] .fest-icon[src$=".svg"] { filter: invert(1) hue-rotate(180deg); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fest-icon[src$=".svg"] { filter: invert(1) hue-rotate(180deg); } }
 :root[data-theme="dark"] .fest-icon[src$=".png"] { background: #fff; border-radius: 4px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fest-icon[src$=".png"] { background: #fff; border-radius: 4px; } }
-.fest-names { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 0; text-align: center; }
-.fest { color: var(--blue); font-size: 1rem; line-height: 1.5; text-align: inherit; padding: .05rem 0; }
+.fest-names { display: flex; flex-wrap: wrap; justify-content: center; gap: .1rem 0; text-align: center; }
+.fest { color: var(--blue); font-size: 1rem; line-height: 1.4; text-align: inherit; padding: 0; }
 .fest-names .fest:not(:last-child)::after { content: "✹"; color: var(--blue); font-size: .75em; margin: 0 .5rem; vertical-align: .08em; display: inline-block; }
 .fest:hover { text-decoration: underline; text-underline-offset: .2em; }
 .fest-time { font-size: .9em; }
