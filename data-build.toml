@@ -9,10 +9,11 @@ repository = "adyatithi/jyotisha"
 # upstream replaced the Swiss Ephemeris with astropy (c2a1317) and began delegating to the Rust
 # jyotishar, with: the fix for composite festivals' verses on Markdown rules (d3871af); the year's
 # last day kept when a cached year is recomputed; maudhya east/west by the graha's elongation from
-# the Sun (it was always prAk); and shraaddha tithis left to the exporter, which now computes them.
-# Against the previous pin (jyotisham/jyotisha d3871af) the panchaanga is the same but for the
-# east/west labels of maudhya.
-commit = "ddd5373732a6017c0afde196421cfa2efa3c582c"
+# the Sun (it was always prAk); shraaddha tithis left to the exporter, which now computes them; and
+# (0f06456) anadhyayana on both days that follow a two-day straddle (Chennai 2029-03-15 and 16).
+# Against jyotisham/jyotisha d3871af the panchaanga differs only in the east/west labels of maudhya
+# and in that anadhyayana day.
+commit = "0f06456e3741aa01ddd565c66698ab8625ecf8e0"
 
 [adyatithi]
 repository = "jyotisham/adyatithi"
