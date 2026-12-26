@@ -3,16 +3,16 @@
 # data/index.json, so every published version of the data can be reproduced.
 
 [jyotisha]
-repository = "jyotisham/jyotisha"
-# Branch claude/adyatithi-panchaanga-pin-md: master 22818ab, the last commit before master replaced
-# the Swiss Ephemeris with astropy (c2a1317) and began delegating to the Rust jyotishar, plus one fix
-# (d3871af): composite festivals (aGgArakI~/ravivAra- saGkaTahara caturthI, alabhyam amAvAsyA) ran
-# their verses together, because Markdown rules' shlokas do not end with a newline as TOML's did.
-# 22818ab reads adyatithi's Markdown rules (from 5f19bb0) and has the Saturday durmuhurta fix and
-# Rahu/Ketu by the mean node. Its panchaanga is the previous pin's (615689e, the same fixes on the
-# TOML-only reader) to the line, but for the festival links, which now go to
-# jyotisham.github.io/adyatithi instead of a TOML file on GitHub.
-commit = "d3871af7a3ee0161e6719a984e1a8602fff4eb83"
+repository = "adyatithi/jyotisha"
+# Branch swisseph (the default branch): jyotisha in Python on the Swiss Ephemeris, AGPL-licensed
+# because the Swiss Ephemeris is. It starts from jyotisham/jyotisha 22818ab, the last commit before
+# upstream replaced the Swiss Ephemeris with astropy (c2a1317) and began delegating to the Rust
+# jyotishar, with: the fix for composite festivals' verses on Markdown rules (d3871af); the year's
+# last day kept when a cached year is recomputed; maudhya east/west by the graha's elongation from
+# the Sun (it was always prAk); and shraaddha tithis left to the exporter, which now computes them.
+# Against the previous pin (jyotisham/jyotisha d3871af) the panchaanga is the same but for the
+# east/west labels of maudhya.
+commit = "ddd5373732a6017c0afde196421cfa2efa3c582c"
 
 [adyatithi]
 repository = "jyotisham/adyatithi"

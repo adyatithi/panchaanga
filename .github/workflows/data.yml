@@ -43,6 +43,7 @@ jobs:
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import tomllib
           p = tomllib.load(open("data-build.toml", "rb"))
+          print(f"jyotisha_repo={p['jyotisha']['repository']}")
           print(f"jyotisha={p['jyotisha']['commit']}")
           print(f"adyatithi={p['adyatithi']['commit']}")
           print(f"exporter_repo={p['adyatithi-panchaanga']['repository']}")
@@ -52,7 +53,7 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
-          repository: jyotisham/jyotisha
+          repository: ${{ steps.pins.outputs.jyotisha_repo }}
           ref: ${{ steps.pins.outputs.jyotisha }}
           path: deps/jyotisha
 
