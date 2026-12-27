@@ -137,8 +137,8 @@ export async function renderVarjya(ctx, root) {
     groups: groups.map(([t, list]) => [L(`ni_${t}`), list]) }))));
   root.append(head,
     groups.length
-      ? h('section', { class: 'vihita nishiddha-groups' }, h('h2', { class: 'vihita-head' }, `॥ ${L('varjayitum')} ॥`), groups.map(([t, list]) => ctx.fold(`nishiddha-${t}`,
-        h('span', { class: 'label' }, L(`ni_${t}`)),
+      ? h('section', { class: 'vihita nishiddha-groups' }, h('h2', { class: 'vihita-head' }, `॥ ${L('varjayitum')} ॥`), groups.map(([t, list]) => ctx.foldShut(`nishiddha-${t}`,
+        h('span', { class: 'label' }, L(`ni_${t}`), h('span', { class: 'muted' }, ` · ${ctx.num(list.length)}`)),
         h('div', { class: 'nishiddha reading' }, list.map((line) => h('p', null, verseLines(line)))))))
       : h('p', { class: 'empty' }, '—'));
   // What is commended today (the vihita rules), by activity, each with its note; folded at first.

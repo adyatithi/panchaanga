@@ -5,6 +5,8 @@ import { icon, GROUP_ICONS, names, missing } from './parts.js';
 import { calButton, subscribeSheet, downloadYear } from './calendar.js';
 import { sheet } from './view-misc.js';
 
+const chosen = new Map();
+
 export async function renderParva(ctx, root) {
   const yr = data.yearFor(ctx.city, ctx.date);
   if (!yr) return root.append(missing(ctx));
@@ -18,13 +20,16 @@ export async function renderParva(ctx, root) {
   const groups = Object.keys(lists);
   // Every festival of the year, in date order: what the tab opens on.
   const all = Object.entries(meta.fests).flatMap(([date, keys]) => keys.filter(ctx.showKey).map((key) => [date, key]));
-  let current = 'all';
-  let query = '';
+  // The list or search last chosen for this year and city, kept for the visit.
+  const kept = chosen.get(`${ctx.city.id}|${yr.kali}`) || {};
+  let current = groups.includes(kept.current) ? kept.current : 'all';
+  let query = kept.query || '';
 
   const body = h('div', { class: 'parva-body pane-scroll' });
   const chips = h('div', { class: 'parva-chips no-swipe' });
   const search = h('input', {
     type: 'search', id: 'parva-search', class: 'search', placeholder: L('anveshanam'), 'aria-label': L('anveshanam'),
+    value: query,
     oninput: (e) => { query = e.target.value.trim(); draw(); },
   });
 
@@ -69,6 +74,7 @@ export async function renderParva(ctx, root) {
   }
 
   function draw() {
+    chosen.set(`${ctx.city.id}|${yr.kali}`, { current, query });
     chips.replaceChildren(
       h('button', {
         type: 'button', class: 'pchip' + (current === 'all' && !query ? ' active' : ''),
